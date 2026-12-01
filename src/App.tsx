@@ -6,6 +6,7 @@ import { Quiz } from "./components/Quiz";
 import { Result } from "./components/Result";
 import { decodeScores, tally, type Scores } from "./lib/score";
 import { clearProgress, loadProgress, saveProgress } from "./lib/storage";
+import { loves5ShareKey } from "./lib/cloud-share";
 import { kit, saveResult, setupKit } from "./lib/records";
 
 setupKit();
@@ -84,7 +85,9 @@ export function App() {
     if (nextIndex >= QUESTIONS.length) {
       const nextScores = tally(nextPicks);
       setScores(nextScores);
-      setSaved(saveResult(nextScores));
+      // 交卷时把云端链接的 key 随记录存下，历史里才能再次分享；昵称为空时分享本身也生成不了链接，不存。
+      const nickname = kit()?.nick?.get?.() ?? "";
+      setSaved(saveResult(nextScores, nickname ? loves5ShareKey(nickname, nextPicks, nextScores) : undefined));
       clearProgress();
       setScreen("result");
       return;

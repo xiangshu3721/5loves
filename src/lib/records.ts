@@ -4,7 +4,7 @@ import { primaries, ranked, type Scores } from "./score";
 
 type Kit = {
   configure: (o: { id: string; title: string; capture?: () => unknown; start?: unknown }) => void;
-  save: (s: unknown) => { ok: boolean };
+  save: (s: unknown, opts?: { shareKey?: string }) => { ok: boolean };
   list: () => unknown[];
   exportImage: (s: unknown, t?: number, extra?: { nick?: string }) => void;
   showHistory: () => void;
@@ -43,12 +43,14 @@ export function summaryOf(scores: Scores) {
   };
 }
 
-/** 交卷时保存一条记录。失败（无痕模式、空间满）时返回 false，结果页照常能看。 */
-export function saveResult(scores: Scores): boolean {
+/** 交卷时保存一条记录。shareKey 是云端报告链接的 key（昵称+30 个选择+5 项分数算出），
+ *  随记录一起存下来，历史记录里才能再次“分享结果”找到链接；旧记录没有 key，推不出来，
+ *  因为 30 个原始选择没存在记录里（只有 5 项汇总分），所以旧记录不显示按钮。 */
+export function saveResult(scores: Scores, shareKey?: string): boolean {
   const k = kit();
   if (!k) return false;
   try {
-    return k.save(summaryOf(scores)).ok;
+    return k.save(summaryOf(scores), shareKey ? { shareKey } : undefined).ok;
   } catch {
     return false;
   }
